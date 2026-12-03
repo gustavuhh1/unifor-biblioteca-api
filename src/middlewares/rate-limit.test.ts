@@ -6,9 +6,7 @@ import { createRateLimit } from './rate-limit.js'
 const servers: Awaited<ReturnType<typeof serveRouter>>[] = []
 
 afterEach(async () => {
-  await Promise.all(
-    servers.splice(0).map((server) => server.close()),
-  )
+  await Promise.all(servers.splice(0).map((server) => server.close()))
 })
 
 async function serve(limit: ReturnType<typeof createRateLimit>) {

@@ -42,10 +42,7 @@ export function createRateLimit(options: RateLimitOptions): RequestHandler {
       }
       nextCleanupAt = currentTime + options.windowMs
     }
-    const key = hashedKey(
-      options.name,
-      (options.key ?? requestIp)(request),
-    )
+    const key = hashedKey(options.name, (options.key ?? requestIp)(request))
     const current = entries.get(key)
     const entry =
       current === undefined || current.resetAt <= currentTime

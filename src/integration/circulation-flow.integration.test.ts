@@ -1,4 +1,12 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import type { FakeFirestore } from '../test-support/fake-firestore.js'
 
 const h = vi.hoisted(() => ({ db: undefined as unknown as FakeFirestore }))
@@ -65,7 +73,11 @@ afterEach(() => vi.useRealTimers())
 
 describe('integração HTTP do fluxo de circulação', () => {
   it('protege rotas de aluno e bibliotecário com 401 e 403', async () => {
-    const loanRequest = { method: 'POST', path: '/loans', body: { bookId: 'book1' } } as const
+    const loanRequest = {
+      method: 'POST',
+      path: '/loans',
+      body: { bookId: 'book1' },
+    } as const
     const pickup = {
       method: 'POST',
       path: '/librarian/loans/loan1/pickup',
