@@ -94,7 +94,7 @@ registry.registerPath({
   tags: ['Acervo (bibliotecário)'],
   summary: 'Lista e busca o acervo',
   description:
-    'A mesma busca de `GET /books`, com o filtro `all`, `no_isbn` (livros sem ISBN) ou `unavailable` (marcados como indisponíveis para novos pedidos). Só livros ativos. Cada item traz o registro completo, sem o texto de busca.',
+    'A mesma busca de `GET /books`, com o filtro `all`, `no_isbn` (livros sem ISBN), `unavailable` (marcados como indisponíveis para novos pedidos) ou `with_queue` (livros com pelo menos uma pessoa na fila). Só livros ativos. Cada item traz o registro completo, sem o texto de busca.',
   security,
   request: { query: librarianListBooksQuerySchema },
   responses: {

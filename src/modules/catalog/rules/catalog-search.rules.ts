@@ -13,6 +13,8 @@ function matchesFilter(book: BookRecord, filter: CatalogFilter): boolean {
       return !book.isbn
     case CATALOG_FILTER.unavailable:
       return book.unavailableForNewRequests
+    case CATALOG_FILTER.withQueue:
+      return book.queueLength > 0
     case CATALOG_FILTER.all:
       return true
   }
