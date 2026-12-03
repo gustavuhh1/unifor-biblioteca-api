@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { isbnLookupRateLimit } from '../../middlewares/rate-limit.js'
 import { anySession, librarianSession } from '../../middlewares/session.js'
 import * as controller from './catalog.controller.js'
 
@@ -20,6 +21,7 @@ catalogRouter.get(
 catalogRouter.get(
   '/librarian/books/isbn/:isbn',
   ...librarianSession,
+  isbnLookupRateLimit,
   controller.lookupBookByIsbn,
 )
 catalogRouter.post(

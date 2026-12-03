@@ -5,6 +5,7 @@ API REST do **Unifor Biblioteca**, o sistema de biblioteca universitária da Uni
 - **API no ar:** <https://api.uni-books.app>
 - **Documentação interativa (Swagger):** <https://api.uni-books.app/docs>
 - **Verificação de saúde:** <https://api.uni-books.app/health>
+- **Relatório técnico da AV3:** [`docs/relatorio-tecnico-av3.md`](docs/relatorio-tecnico-av3.md)
 
 Este README segue a estrutura pedida pela disciplina: 1. Apresentação do Sistema, 2. Explicação da Autenticação, 3. Documentação de Uso e 4. Integração com API Externa. No fim há um apêndice com o deploy, a estrutura de pastas e os testes.
 
@@ -39,7 +40,7 @@ Esta API REST (Node.js, TypeScript e Express) concentra todas as regras de negó
 - **Balcão:** abrir a ficha do aluno pelo QR do pedido, pelo código do pedido (`RET-1234`) ou pela matrícula (`POST /librarian/desk/lookup`).
 - Registrar a **retirada** e a **devolução** (`POST /librarian/loans/{loanId}/pickup` e `/return`), inclusive marcando "multa paga agora".
 - Ver as retiradas pendentes e o resumo do dia (`GET /librarian/pickups`, `GET /librarian/desk/summary`).
-- **Fila:** ver, adicionar, mudar a posição, reenviar o aviso e remover alguém com motivo (`/librarian/books/{bookId}/queue`, `/librarian/queues/{entryId}/...`).
+- **Fila:** listar todos os livros com fila (`GET /librarian/books?filter=with_queue`), ver, adicionar, mudar a posição, reenviar o aviso e remover alguém com motivo (`/librarian/books/{bookId}/queue`, `/librarian/queues/{entryId}/...`).
 - **Acervo:** cadastrar livro a partir do ISBN, editar, remover, marcar como indisponível para novos pedidos e atualizar pelas fontes externas (`/librarian/books`).
 - **Multas:** listar as abertas, as que estão contando e as pagas, e registrar o pagamento (`/librarian/fines`).
 
@@ -270,15 +271,23 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
 
 **Como protegem as senhas?** A API **nunca guarda senha**: ela fica só no Firebase Authentication, que a protege. A senha passa pela API apenas no cadastro e na redefinição, para ser entregue ao Firebase, e não é gravada nem registrada em log (o `morgan` nunca registra corpo nem cabeçalhos). O token de e-mail é guardado só como **hash SHA-256 com sal** e comparado em tempo constante.
 
-**Existe rate limiting?** Existe de forma parcial. O que **existe**:
+**Existe rate limiting?** Sim. Um middleware comum limita rajadas e devolve **429**, `Retry-After` e `retryAfterSeconds` quando o limite é atingido:
+
+- cadastro: 20 chamadas a cada 15 minutos por IP;
+- recuperação e redefinição de senha: 10 chamadas a cada 15 minutos por IP;
+- operações de passkey: 30 chamadas a cada 5 minutos por usuário ou IP;
+- consulta externa por ISBN: 30 chamadas por minuto por bibliotecário;
+- mensagens ao Assistente: 12 chamadas por minuto por aluno.
+
+Os identificadores ficam apenas na memória da instância e são guardados como hash. Como o Cloud Run pode ter mais de uma instância, o limite não é global entre elas; ele contém rajadas e custos acidentais, mas não substitui uma proteção distribuída de borda. Não há CAPTCHA.
+
+Outras proteções contra abuso:
 
 - **Espera de 60 segundos** entre dois envios de token (reenvio do cadastro e pedido de recuperação). No cadastro, antes disso a API responde 429 (`token_resend_too_soon`).
 - **5 tentativas erradas por token**: depois disso o token fica bloqueado e é preciso pedir outro.
 - **Resposta genérica na recuperação de senha:** é sempre a mesma mensagem, exista a conta ou não.
 - **Opções de login com passkey:** `POST /auth/passkey/login/options` responde com um desafio em qualquer caso, e uma matrícula sem conta, de bibliotecário ou sem passkey recebe a lista de credenciais vazia, sem guardar nada. Quem tem passkey recebe a lista com os identificadores das credenciais. Ou seja, a resposta **não revela se existe uma conta**, mas **revela se aquela matrícula tem passkey**. Os identificadores não servem para entrar sem o celular, que guarda a chave privada.
 - O **Firebase Authentication** aplica, por conta própria, um bloqueio temporário depois de muitas tentativas erradas de senha (isso é do serviço, não do nosso código).
-
-O que **não existe**: não há limite de requisições por IP ou por usuário nas rotas da API (nenhum middleware de rate limiting), nem CAPTCHA. A API fica em no máximo 2 instâncias do Cloud Run, o que limita o gasto, mas não é uma proteção contra abuso.
 
 **Os tokens expiram?** Sim.
 
@@ -703,6 +712,7 @@ src/
   shared/                tipos, calendário e dias úteis, repositórios usados por mais de um módulo
   docs/                  documento OpenAPI (Swagger)
   test-support/          Firestore em memória e apoio dos testes
+  integration/           fluxos críticos exercitados por HTTP
 scripts/                 seed, catalog:sync e scripts de deploy
 docs/                    documentos do projeto (escopo, requisitos, modelo de dados)
 ```
@@ -711,7 +721,9 @@ Dentro de cada módulo: `*.routes.ts` (só o caminho e os middlewares), `*.contr
 
 ### Testes
 
-Os testes são **unitários** (Vitest), sem testes de ponta a ponta. Cobrem as regras de negócio, as validações, as datas e dias úteis, e os serviços, que rodam contra um Firestore em memória (`src/test-support/fake-firestore.ts`). As rotas têm testes de 401 e 403. No momento são **138 arquivos de teste e mais de 1.500 testes**.
+Os testes usam **Vitest**. A maior parte é unitária e cobre regras de negócio, validações, datas, dias úteis e serviços contra um Firestore em memória (`src/test-support/fake-firestore.ts`). Os testes de rota conferem 401 e 403. Há também um teste de integração HTTP que percorre o fluxo crítico **pedido → retirada → devolução** pelos roteadores e controllers reais. Ao todo são mais de **1.600 testes**.
+
+O workflow `.github/workflows/ci.yml` executa instalação limpa, tipos, lint, testes, build e auditoria das dependências de produção em cada pull request e atualização da `main`.
 
 ```sh
 npm test               # roda todos os testes
@@ -726,4 +738,4 @@ Convenções do código: nomes em inglês, comentários e textos dos testes em p
 
 ### Mais documentação
 
-Os documentos do projeto estão em `docs/`: `escopo.md`, `requisitos.md` (85 requisitos funcionais e 28 não funcionais, com a situação da API), `modelo-de-dados-firestore.md`, `regras-e-decisoes.md`, `api-decisoes-tecnicas.md` e `infra.md`.
+Os documentos do projeto estão em `docs/`: `relatorio-tecnico-av3.md`, `escopo.md`, `requisitos.md` (85 requisitos funcionais e 28 não funcionais, com a situação da API), `modelo-de-dados-firestore.md`, `regras-e-decisoes.md`, `api-decisoes-tecnicas.md` e `infra.md`.

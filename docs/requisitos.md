@@ -210,4 +210,4 @@ Requisitos não funcionais que dependem de uma ação ainda não feita:
 - RNF-MAN-01: a tag `integration-delivery` nos dois repositórios, na entrega de 27/10.
 - RNF-IMP-02: o README da API está pronto e foi mesclado (PR #109), com a seção do Assistente atualizada em 27/10.
 
-Sugestão para a entrega de Mobile (não implementada, por estar fora dos documentos): a aba Filas do bibliotecário (RF-BAL-06) não tem uma rota que liste os livros com fila, só a fila de um livro (`GET /librarian/books/{bookId}/queue`). Por decisão de 27/10, o app usa `GET /librarian/books` (até 50 por página; o acervo de demonstração cabe numa) e filtra por `queueLength > 0`. Se o acervo crescer, vale uma rota de listagem de filas ou um filtro "com fila" na lista do acervo.
+A aba Filas do bibliotecário (RF-BAL-06) usa `GET /librarian/books?filter=with_queue`. O filtro é aplicado antes da paginação e devolve somente os livros ativos com `queueLength > 0`, portanto continua correto mesmo quando o acervo passa de 50 itens. A fila detalhada de um livro continua em `GET /librarian/books/{bookId}/queue`.

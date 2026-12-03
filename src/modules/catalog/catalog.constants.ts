@@ -1,9 +1,15 @@
 import { constantsOf } from '../../shared/constants-of.js'
 
 // Filtros da lista do acervo do bibliotecário (RF-GAC-01).
-export const CATALOG_FILTERS = ['all', 'no_isbn', 'unavailable'] as const
+export const CATALOG_FILTERS = [
+  'all',
+  'no_isbn',
+  'unavailable',
+  'with_queue',
+] as const
 
-// Os mesmos filtros com nome: CATALOG_FILTER.all, .noIsbn, .unavailable.
+// Os mesmos filtros com nome: CATALOG_FILTER.all, .noIsbn, .unavailable,
+// .withQueue.
 export const CATALOG_FILTER = constantsOf(CATALOG_FILTERS)
 
 // Itens por página da busca (RF-ACE-01): o padrão e o máximo.

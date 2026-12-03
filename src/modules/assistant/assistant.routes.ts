@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { assistantMessageRateLimit } from '../../middlewares/rate-limit.js'
 import { studentSession } from '../../middlewares/session.js'
 import * as controller from './assistant.controller.js'
 
@@ -17,6 +18,7 @@ assistantRouter.get(
 assistantRouter.post(
   '/me/assistant/messages',
   ...studentSession,
+  assistantMessageRateLimit,
   controller.sendMessage,
 )
 

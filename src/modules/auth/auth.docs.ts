@@ -48,7 +48,10 @@ const tokenFailed = error(
   'Token errado, vencido ou já usado (`token_invalid`, `token_expired_or_used`, `token_attempts_exceeded`).',
 )
 const tooSoon = error(
-  'Novo token pedido antes de 60 segundos (`token_resend_too_soon`, com `retryAfterSeconds`).',
+  'Novo token pedido antes de 60 segundos (`token_resend_too_soon`) ou excesso de tentativas (`rate_limit_exceeded`), com `retryAfterSeconds`.',
+)
+const rateLimited = error(
+  'Excesso de tentativas (`rate_limit_exceeded`, com `retryAfterSeconds`).',
 )
 
 // --- Cadastro -----------------------------------------------------------------
@@ -92,6 +95,7 @@ registry.registerPath({
       content: jsonContent(signupConfirmResponseSchema),
     },
     400: error('Dados inválidos ou token errado, vencido ou já usado.'),
+    429: rateLimited,
   },
 })
 
@@ -131,6 +135,7 @@ registry.registerPath({
       content: jsonContent(messageResponseSchema),
     },
     400: invalidData,
+    429: rateLimited,
   },
 })
 
@@ -145,6 +150,7 @@ registry.registerPath({
   responses: {
     204: { description: 'Senha alterada.' },
     400: tokenFailed,
+    429: rateLimited,
   },
 })
 
@@ -169,6 +175,7 @@ registry.registerPath({
     409: error(
       'O aparelho já tem este passkey (`passkey_already_registered`).',
     ),
+    429: rateLimited,
   },
 })
 
@@ -186,6 +193,7 @@ registry.registerPath({
       content: jsonContent(passkeyRequestOptionsSchema),
     },
     400: invalidData,
+    429: rateLimited,
   },
 })
 
@@ -204,6 +212,7 @@ registry.registerPath({
     },
     400: invalidData,
     401: error('Passkey recusado (`passkey_login_failed`).'),
+    429: rateLimited,
   },
 })
 
@@ -238,6 +247,7 @@ registry.registerPath({
     },
     401: noSession,
     403: notStudent,
+    429: rateLimited,
   },
 })
 
@@ -253,6 +263,7 @@ registry.registerPath({
     401: noSession,
     403: notStudent,
     404: error('Passkey não encontrado (`passkey_not_found`).'),
+    429: rateLimited,
   },
 })
 

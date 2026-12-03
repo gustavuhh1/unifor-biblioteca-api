@@ -75,8 +75,8 @@ describe('lista do bibliotecário (librarianListBooksQuerySchema)', () => {
     expect(librarianListBooksQuerySchema.parse({}).filter).toBe('all')
   })
 
-  it('aceita os três filtros e recusa outro', () => {
-    for (const filter of ['all', 'no_isbn', 'unavailable']) {
+  it('aceita os quatro filtros e recusa outro', () => {
+    for (const filter of ['all', 'no_isbn', 'unavailable', 'with_queue']) {
       expect(librarianListBooksQuerySchema.parse({ filter }).filter).toBe(
         filter,
       )

@@ -10,5 +10,6 @@ Cópia dos documentos oficiais do Unifor Biblioteca, exportada em 18/10/2026 par
 | `regras-e-decisoes.md` | Regras de negócio e decisões de design (algumas são só do app) |
 | `api-decisoes-tecnicas.md` | Stack e estrutura de pastas da API |
 | `infra.md` | Infraestrutura, contas e nomes das variáveis de ambiente (sem valores secretos) |
+| `relatorio-tecnico-av3.md` | Relatório final: requisitos mínimos, arquitetura, integrações, segurança, testes e roteiro de entrega |
 
-Em caso de dúvida ou contradição entre eles, a decisão é do Gustavo.
+Em caso de dúvida ou contradição, valem primeiro o código e o OpenAPI da versão entregue; decisões novas devem ser registradas no mesmo pull request.

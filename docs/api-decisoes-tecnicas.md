@@ -13,7 +13,7 @@ Anotação temporária. Ainda sem código: vira o README e a estrutura do `unifo
 - **@simplewebauthn/server** para o passkey no lado da API: gera as opções e o desafio de cadastro e de login e confere a resposta do celular (RP ID `uni-books.app`).
 - **Ferramentas de desenvolvimento:** **tsx** para rodar o TypeScript sem compilar e reiniciar ao salvar (`npm run dev`); **ESLint + Prettier** para padronizar o código, com Prettier **sem ponto e vírgula** (`"semi": false`). O build de produção continua com `tsc`.
 - **morgan** (middleware da equipe do Express) para o log de requisições: formato `dev` no desenvolvimento e `short` em produção; nunca registra corpo nem cabeçalhos; `/health` fica fora do log.
-- **Vitest** só para **testes unitários** (regras de negócio e validações). Sem teste de ponta a ponta, por causa do prazo curto.
+- **Vitest** para testes unitários (regras, validações e serviços) e testes de integração HTTP dos fluxos críticos. O Firestore é substituído pela implementação em memória dos testes, sem acessar produção.
 - Já definido antes: Firestore pelo Firebase Admin, Firebase Emulator Suite para teste, deploy no Cloud Run, variáveis em `infra-contas-e-chaves.md`, seed em `scripts/seed.ts` (seção 8 de `modelo-de-dados-firestore.md`).
 
 ## Estrutura de pastas proposta (por módulo)
@@ -49,4 +49,4 @@ unifor-biblioteca-api/
 └── README.md
 ```
 
-Testes unitários ficam junto do código (`*.test.ts`).
+Testes unitários ficam junto do código (`*.test.ts`); fluxos que atravessam mais de um módulo ficam em `src/integration/` (`*.integration.test.ts`).

@@ -131,7 +131,7 @@ export const librarianListBooksQuerySchema = z
     filter: z
       .enum(
         CATALOG_FILTERS,
-        'Filtro inválido: use all, no_isbn ou unavailable.',
+        'Filtro inválido: use all, no_isbn, unavailable ou with_queue.',
       )
       .default(CATALOG_FILTER.all),
   })

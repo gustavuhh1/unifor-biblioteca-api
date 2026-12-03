@@ -21,6 +21,8 @@ import { healthResponseSchema } from './shared/health.js'
 export const app = express()
 
 app.disable('x-powered-by')
+// Cloud Run e Firebase Hosting encaminham o IP real pelo proxy da plataforma.
+app.set('trust proxy', 1)
 app.use(createRequestLogger())
 app.use(express.json())
 app.use(deliverNoticesBeforeResponse)

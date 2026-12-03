@@ -30,6 +30,7 @@ beforeEach(() => {
     title: 'Arquitetura Limpa',
     subtitle: undefined,
     isbn: undefined,
+    queueLength: 0,
     unavailableForNewRequests: true,
   })
   seedBook('b_removido', { title: 'Código Antigo', status: 'removed' })
@@ -144,6 +145,15 @@ describe('lista do bibliotecário (searchLibrarianCatalog)', () => {
     })
 
     expect(page.items.map((item) => item.id)).toEqual(['b_arquitetura'])
+  })
+
+  it('filtra os livros que têm fila em todo o acervo', async () => {
+    const page = await searchLibrarianCatalog({
+      ...librarian,
+      filter: 'with_queue',
+    })
+
+    expect(page.items.map((item) => item.id)).toEqual(['b_codigo'])
   })
 
   it('só lista livros ativos', async () => {
