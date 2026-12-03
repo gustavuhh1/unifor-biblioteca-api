@@ -42,6 +42,9 @@ const bookNotFound = error(
 const metadataUnavailable = error(
   'Nenhuma fonte achou o ISBN e alguma não respondeu: rede, tempo esgotado, 429 ou 5xx (`book_metadata_unavailable`). Nada é alterado.',
 )
+const rateLimited = error(
+  'Excesso de consultas em pouco tempo (`rate_limit_exceeded`, com `retryAfterSeconds`).',
+)
 
 // --- Busca e página do livro (aluno e bibliotecário) --------------------------
 
@@ -122,6 +125,7 @@ registry.registerPath({
     400: invalidData,
     401: noSession,
     403: notLibrarian,
+    429: rateLimited,
     502: metadataUnavailable,
   },
 })

@@ -36,6 +36,9 @@ const notStudent = error(
 const actionNotFound = error(
   'A ação não existe ou é de outro aluno (`assistant_action_not_found`).',
 )
+const rateLimited = error(
+  'Excesso de mensagens em pouco tempo (`rate_limit_exceeded`, com `retryAfterSeconds`).',
+)
 
 const tags = ['Assistente (aluno)']
 
@@ -79,6 +82,7 @@ registry.registerPath({
     400: invalidData,
     401: noSession,
     403: notStudent,
+    429: rateLimited,
   },
 })
 
