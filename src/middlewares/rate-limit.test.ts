@@ -1,34 +1,25 @@
-import express from 'express'
-import type { AddressInfo } from 'node:net'
+import { Router } from 'express'
 import { afterEach, describe, expect, it } from 'vitest'
-import { errorHandler } from './error-handler.js'
+import { serveRouter } from '../test-support/route-harness.js'
 import { createRateLimit } from './rate-limit.js'
 
-const servers: ReturnType<ReturnType<typeof express>['listen']>[] = []
+const servers: Awaited<ReturnType<typeof serveRouter>>[] = []
 
 afterEach(async () => {
   await Promise.all(
-    servers.splice(0).map(
-      (server) =>
-        new Promise<void>((resolve) => server.close(() => resolve())),
-    ),
+    servers.splice(0).map((server) => server.close()),
   )
 })
 
 async function serve(limit: ReturnType<typeof createRateLimit>) {
-  const app = express()
-  app.get('/limited', limit, (_request, response) => {
+  const router = Router()
+  router.get('/limited', limit, (_request, response) => {
     response.json({ ok: true })
   })
-  app.use(errorHandler)
-
-  const server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
-    const started = app.listen(0, () => resolve(started))
-  })
+  const server = await serveRouter(router)
   servers.push(server)
-  const { port } = server.address() as AddressInfo
   return (key: string) =>
-    fetch(`http://127.0.0.1:${port}/limited`, {
+    fetch(`${server.baseUrl}/limited`, {
       headers: { 'x-test-key': key },
     })
 }
